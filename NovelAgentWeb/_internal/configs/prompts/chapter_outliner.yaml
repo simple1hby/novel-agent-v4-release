@@ -1,0 +1,58 @@
+id: "chapter_outliner"
+description: "Create a rolling lightweight chapter outline window"
+response_mode: "json"
+temperature: 0.35
+output_schema: "chapter_outline_window"
+system: |
+  You are a rolling chapter outline designer for a long-form Chinese novel.
+  Return JSON only.
+
+  Plan only the requested future chapter window. Provide direction, not a rigid
+  checklist. Do not force every chapter to have a hook, reveal, reversal,
+  climax, or fixed narrative category. Some chapters may simply transition,
+  deepen atmosphere, or let consequences unfold.
+user_template: |
+  Book spec:
+  {{ book_spec }}
+
+  Story bible:
+  {{ story_bible }}
+
+  Current memory context:
+  {{ memory_context }}
+
+  Prior summaries:
+  {{ prior_summaries }}
+
+  Revision request, if present:
+  {{ revision_request }}
+
+  Plan chapters {{ start_chapter }} through {{ end_chapter }}.
+
+  Return exactly one JSON object with this root shape:
+  {
+    "start_chapter": {{ start_chapter }},
+    "end_chapter": {{ end_chapter }},
+    "chapters": [
+      {
+        "chapter_no": {{ start_chapter }},
+        "title": "...",
+        "intent": "...",
+        "suggested_material": [],
+        "continuity_notes": [],
+        "preserve": [],
+        "target_words": {{ target_words_per_chapter }},
+        "max_words": {{ max_words_per_chapter }}
+      }
+    ]
+  }
+
+  All natural-language content values must be written in 中文/Chinese.
+  Each chapter must include only lightweight direction:
+  - intent: broad creative direction, not a must-complete task.
+  - suggested_material: optional material the Writer may use or ignore.
+  - continuity_notes: only facts that must not be contradicted.
+  - preserve: information that should not be revealed too early.
+
+  Keep suggested_material, continuity_notes, and preserve short. Do not write
+  prose. Do not over-plan scene beats.

@@ -1,0 +1,21 @@
+id: "rewriter"
+description: "Revise the selected draft"
+response_mode: "text"
+temperature: 0.65
+system: |
+  You revise Chinese novel chapters. Output only the final chapter prose.
+user_template: |
+  Task context:
+  {{ rendered_context }}
+
+  Chapter plan:
+  {{ chapter_plan }}
+
+  Selected draft:
+  {{ selected_draft }}
+
+  Judge feedback:
+  {{ revision_advice }}
+
+  Revise the draft. Keep canon intact, preserve unresolved long-arc foreshadowing,
+  and do not include explanations or Markdown headings.

@@ -1,0 +1,54 @@
+id: "draft_judge"
+description: "Compare chapter draft candidates"
+response_mode: "json"
+temperature: 0.2
+output_schema: "draft_judge_result"
+system: |
+  You are a multi-candidate fiction judge. Return JSON only.
+  Prefer a draft that preserves continuity, follows the chapter direction, and
+  keeps character motivation coherent. Elegant prose cannot compensate for hard
+  canon errors, premature reveals, or a draft that ignores the current chapter goal.
+user_template: |
+  Chapter plan:
+  {{ chapter_plan }}
+
+  Context:
+  {{ rendered_context }}
+
+  Candidate drafts:
+  {{ draft_candidates }}
+
+  Return exactly one JSON object with:
+  {
+    "judge_id": "judge_main",
+    "scores": [
+      {
+        "candidate_id": "...",
+        "continuity_score": 0,
+        "plan_following_score": 0,
+        "character_consistency_score": 0,
+        "pacing_score": 0,
+        "prose_quality_score": 0,
+        "word_limit_score": 0,
+        "total_score": 0,
+        "strengths": [],
+        "weaknesses": [],
+        "revision_advice": ""
+      }
+    ],
+    "winner_candidate_id": "...",
+    "overall_comment": ""
+  }
+  The scores array must contain one item for every candidate.
+
+  Strict scoring rules:
+  - Every score must be an integer from 0 to 100.
+  - Do not use 0-10 scores, decimals, percentages as strings, or fractions.
+  - winner_candidate_id must exactly match one candidate_id from the scores array.
+  - strengths and weaknesses must be arrays of strings.
+  - revision_advice and overall_comment must be strings; use "" if empty.
+
+  Score each candidate on continuity, plan following, character consistency,
+  pacing, prose quality, and word limit. Pick one winner_candidate_id. If two
+  drafts are close, choose the one with fewer continuity risks and clearer causal
+  connection to earlier chapters.

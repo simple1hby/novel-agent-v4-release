@@ -1,0 +1,252 @@
+# Default V1 configuration.
+# Project-specific values in workspace/projects/<slug>/project.yaml override this file.
+
+# User-facing story seed metadata. `novel-agent init` writes project-specific values.
+project:
+  title: ""
+  seed_prompt: ""
+  outline_mode: seed
+  manual_outline: ""
+  language: zh-CN
+
+# Main generation controls. These are the most common knobs for a creator to tune.
+generation:
+  target_chapters: 10
+  target_words_per_chapter: 2000
+  max_words_per_chapter: 2500
+  auto_continue: true
+  batch_size: 0
+  require_batch_approval: false
+
+# Planning is split into an approved book plan and rolling chapter windows.
+# The default keeps a human approval gate before real writing starts.
+planning:
+  require_book_plan_approval: true
+  auto_approve_book_plan: false
+  outline_window_size: 5
+
+# OpenAI-compatible chat API settings. The API key is read from the named environment variable.
+llm:
+  provider: openai_compatible
+  profile: deepseek
+  base_url: https://api.deepseek.com
+  model: deepseek-v4-flash
+  api_key_env: DEEPSEEK_API_KEY
+  temperature: 0.8
+  top_p: 0.9
+  timeout_seconds: 120
+  max_retries: 3
+  supports_response_format: true
+  capabilities:
+    supports_response_format: true
+    supports_thinking: true
+    supports_reasoning_effort: true
+    thinking_style: deepseek_extra_body
+  thinking:
+    model: deepseek-v4-pro
+    effort: high
+    fallback: normal
+
+# Context memory policy:
+# - recent_full_chapters keeps nearby prose available for local continuity.
+# - prior summaries provide long-range plot memory without exploding context length.
+memory:
+  recent_full_chapters: 1
+  include_all_prior_summaries: true
+  max_story_so_far_chars: 2000
+
+# Hard context budget and per-section selection caps.
+context:
+  max_context_chars: 60000
+  include_dormant_thread_hints: true
+  max_dormant_thread_hints: 3
+  max_selected_summaries: 20
+  max_timeline_events: 20
+  max_world_facts: 20
+  max_character_memories: 12
+  chapter_passages:
+    enabled: true
+    strategy: fixed
+    chunk_chars: 380
+    overlap_chars: 140
+    top_k: 12
+    max_passage_chars: 520
+    min_score: 0.0
+
+# Runtime memory retrieval uses keyword/BM25-style scoring by default.
+# Embedding fields are reserved but disabled by default.
+retrieval:
+  mode: hybrid
+  keyword_enabled: true
+  keyword_top_k: 6
+  embedding_enabled: false
+  embedding_provider: openai_compatible
+  embedding_model: text-embedding-3-small
+  embedding_top_k: 6
+  min_score: 0.0
+
+# Project-scoped long-term knowledge base RAG. V4.1 defaults to keyword-only so
+# the writing flow has no external dependency. Qwen embedding/rerank settings
+# are reserved for optional hybrid retrieval.
+knowledge_base:
+  enabled: true
+  retrieval_mode: keyword
+  top_k: 8
+  candidate_pool_size: 30
+  max_card_chars: 500
+  trace_enabled: true
+  embedding:
+    enabled: false
+    provider: qwen
+    model: text-embedding-v4
+    base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    api_key_env: DASHSCOPE_API_KEY
+    batch_size: 16
+    timeout_seconds: 30
+    max_retries: 2
+    fallback_to_keyword: true
+  rerank:
+    enabled: false
+    provider: qwen
+    model: qwen3-rerank
+    api_key_env: DASHSCOPE_API_KEY
+    trigger_min_candidates: 12
+    max_candidates: 30
+    timeout_seconds: 30
+    max_retries: 2
+    only_for_tasks:
+      - continuity_checker
+    fallback_on_error: true
+
+# Multi-agent draft generation and judging.
+debate:
+  enabled: true
+  writers:
+    count: 2
+    roles:
+      - id: writer_a
+        label: A
+        focus: Plot momentum and scene causality
+      - id: writer_b
+        label: B
+        focus: Prose texture and emotional continuity
+      - id: writer_c
+        label: C
+        focus: Character subtext and suspense
+  judges:
+    count: 1
+    roles:
+      - id: judge_main
+        label: Main
+        focus: Overall chapter quality
+      - id: judge_continuity
+        label: Continuity
+        focus: Canon, timeline, and unresolved threads
+      - id: judge_style
+        label: Style
+        focus: Voice, rhythm, and readability
+  thresholds:
+    min_total_score: 75
+    min_continuity_score: 70
+    min_plan_following_score: 75
+  selection:
+    strategy: weighted_score
+    enable_rewrite_winner: true
+    rewrite_max_attempts: 1
+
+# Output length and truncation guardrails.
+validation:
+  min_words_ratio: 0.6
+  enforce_max_words: true
+  max_length_rewrite_attempts: 2
+  reject_truncated_outputs: true
+
+# Archivist is intentionally strict: a chapter may add no long-term memory.
+archive:
+  enabled: true
+  strict_mode: true
+  allow_empty_long_term_additions: true
+  max_canon_facts_per_chapter: 3
+  max_world_facts_per_chapter: 3
+  max_timeline_events_per_chapter: 5
+  max_character_updates_per_chapter: 5
+  max_relationship_updates_per_chapter: 3
+  max_foreshadowing_updates_per_chapter: 4
+  on_validation_failure: manual_review
+
+# LLM archive critics are reserved for high-risk or future modes; V1 keeps cost low by default.
+critics:
+  archive:
+    rule_check_enabled: true
+    llm_check_enabled: false
+
+# Node-level retry budgets.
+retry:
+  plan_max_attempts: 3
+  draft_max_attempts: 2
+  summary_max_attempts: 3
+  structured_output_max_retries: 2
+
+# Structured JSON outputs are strictly validated, locally repaired, then model-repaired if needed.
+structured_output:
+  enable_json_repair: true
+  enable_model_repair: true
+  max_parse_attempts: 2
+
+# Lightweight logs for debugging prompt/output drift.
+observability:
+  log_prompts: true
+  log_raw_outputs: true
+  log_llm_calls: true
+
+# Agent prompt inventory. Most users should tune generation/debate/memory before editing this section.
+agents:
+  book_planner:
+    prompt: book_planner.yaml
+    response_mode: json
+    schema_name: book_planning
+  book_replanner:
+    prompt: book_replanner.yaml
+    response_mode: json
+    schema_name: book_planning
+  chapter_outliner:
+    prompt: chapter_outliner.yaml
+    response_mode: json
+    schema_name: chapter_outline_window
+  chapter_planner:
+    prompt: chapter_planner.yaml
+    response_mode: json
+    schema_name: light_chapter_plan
+  plan_critic:
+    prompt: plan_critic.yaml
+    response_mode: json
+    schema_name: plan_review
+  writer:
+    prompt: writer.yaml
+    response_mode: text
+  draft_judge:
+    prompt: draft_judge.yaml
+    response_mode: json
+    schema_name: draft_judge_result
+  rewriter:
+    prompt: rewriter.yaml
+    response_mode: text
+  length_compressor:
+    prompt: length_compressor.yaml
+    response_mode: text
+  summarizer:
+    prompt: summarizer.yaml
+    response_mode: json
+    schema_name: chapter_summary
+  summary_critic:
+    prompt: summary_critic.yaml
+    response_mode: json
+    schema_name: summary_review
+  archivist:
+    prompt: archivist.yaml
+    response_mode: json
+    schema_name: chapter_archive_packet
+  continuity_checker:
+    prompt: continuity_checker.yaml
+    response_mode: json
+    schema_name: continuity_check

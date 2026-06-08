@@ -1,0 +1,24 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data and logs
+.logs/
+logs/
+*.log
+*.tmp
+tmp/
+temp/
+workspace/
+.tmp-workspace/
+
+# Python/cache artifacts
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Office temporary files
+~$*
+

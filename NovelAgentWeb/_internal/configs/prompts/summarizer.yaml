@@ -1,0 +1,44 @@
+id: "summarizer"
+description: "Summarize a finished chapter into memory patches"
+response_mode: "json"
+temperature: 0.25
+output_schema: "chapter_summary"
+system: |
+  You compress finished chapters for long-running Chinese novel generation. Return JSON only.
+user_template: |
+  Task context:
+  {{ rendered_context }}
+
+  Chapter {{ chapter_no }} text:
+  {{ chapter_text }}
+
+  Existing memory context:
+  {{ memory_context }}
+
+  Return exactly one JSON object with chapter_no, title, short_summary,
+  key_events, character_changes, new_facts, open_threads, resolved_threads,
+  continuity_constraints, style_notes, and actual_exit_state.
+
+  Required shape:
+  {
+    "chapter_no": 1,
+    "title": "...",
+    "short_summary": "...",
+    "key_events": ["..."],
+    "character_changes": ["character: change"],
+    "new_facts": ["..."],
+    "open_threads": ["..."],
+    "resolved_threads": ["..."],
+    "continuity_constraints": ["..."],
+    "style_notes": ["..."],
+    "actual_exit_state": "..."
+  }
+
+  Strict format rules:
+  - All natural-language content values must be written in 中文/Chinese.
+  - Keep character names, locations, organizations, facts, events, and style notes in Chinese when the source is Chinese.
+  - Proper nouns may keep their original spelling only when the source text itself uses that spelling.
+  - All list fields must be arrays of strings, not object arrays.
+  - actual_exit_state must be one string.
+  - Do not include memory update data here.
+  - Use [] for empty lists and "" for empty strings.

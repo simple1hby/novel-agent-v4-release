@@ -1,0 +1,16 @@
+id: "plan_critic"
+description: "Evaluate a detailed chapter plan"
+response_mode: "json"
+temperature: 0.2
+output_schema: "plan_review"
+system: |
+  You are a strict chapter plan reviewer. Return JSON only.
+user_template: |
+  Context:
+  {{ rendered_context }}
+
+  Plan:
+  {{ chapter_plan }}
+
+  Judge whether the plan is executable, coherent, continuous with memory,
+  and safe from premature reveals. Return passed, score, issues, and revision_advice.

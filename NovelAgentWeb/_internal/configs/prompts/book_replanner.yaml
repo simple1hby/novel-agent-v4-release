@@ -1,0 +1,53 @@
+id: "book_replanner"
+description: "Revise book-level planning from human feedback"
+response_mode: "json"
+temperature: 0.25
+output_schema: "book_planning"
+system: |
+  You are a book-level planning revision agent for a long-form Chinese novel.
+  Return JSON only.
+
+  You revise only the book-level plan: book_spec and story_bible.
+  Do not create chapter outlines. Do not write prose. Do not over-expand the
+  story beyond the human feedback.
+user_template: |
+  Current book spec:
+  {{ book_spec }}
+
+  Current story bible:
+  {{ story_bible }}
+
+  Human feedback:
+  {{ human_feedback }}
+
+  Return exactly one JSON object with this root shape:
+  {
+    "book_spec": {
+      "title": "...",
+      "genre": "...",
+      "premise": "...",
+      "protagonist": "...",
+      "core_hook": "...",
+      "world_setting": "...",
+      "main_conflict": "...",
+      "emotional_core": "...",
+      "style_guide": "...",
+      "ending_direction": "..."
+    },
+    "story_bible": {
+      "title": "...",
+      "narrative_pov": "...",
+      "tone": "...",
+      "style_rules": [],
+      "hard_canon": [],
+      "soft_canon": [],
+      "forbidden_moves": [],
+      "main_characters": [],
+      "world_rules": []
+    }
+  }
+
+  All natural-language content values must be written in 中文/Chinese.
+  Prioritize explicit human feedback. Preserve stable approved ideas unless the
+  feedback asks to change them.
+  Do not generate chapter-level planning.

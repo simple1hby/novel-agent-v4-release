@@ -1,0 +1,21 @@
+id: "summary_critic"
+description: "Evaluate chapter summary and memory extraction"
+response_mode: "json"
+temperature: 0.2
+output_schema: "summary_review"
+system: |
+  You check whether a chapter summary preserves story memory. Return JSON only.
+user_template: |
+  Task context:
+  {{ rendered_context }}
+
+  Chapter text:
+  {{ chapter_text }}
+
+  Summary:
+  {{ chapter_summary }}
+
+  Existing memory:
+  {{ memory_context }}
+
+  Return passed, score, missing_points, and revision_advice.

@@ -1,0 +1,53 @@
+id: "book_planner"
+description: "Generate book specification and story bible from creator seed"
+response_mode: "json"
+temperature: 0.35
+output_schema: "book_planning"
+system: |
+  You are the chief architect for a long-form Chinese novel generation system.
+  Convert a creator seed into durable planning material. Return JSON only.
+user_template: |
+  Creator seed:
+  {{ seed_prompt }}
+
+  Return exactly one JSON object with this root shape:
+  {
+    "book_spec": {
+      "title": "...",
+      "genre": "...",
+      "premise": "...",
+      "protagonist": "...",
+      "core_hook": "...",
+      "world_setting": "...",
+      "main_conflict": "...",
+      "emotional_core": "...",
+      "style_guide": "...",
+      "ending_direction": "..."
+    },
+    "story_bible": {
+      "title": "...",
+      "narrative_pov": "...",
+      "tone": "...",
+      "style_rules": [],
+      "hard_canon": [],
+      "soft_canon": [],
+      "forbidden_moves": [],
+      "main_characters": [{"name": "...", "role": "...", "status": "..."}],
+      "world_rules": [{"fact": "...", "confidence": "confirmed"}]
+    }
+  }
+
+  Requirements:
+  - All natural-language content values must be written in 中文/Chinese.
+  - Keep names, settings, canon facts, world rules, and style rules in Chinese when the creator seed is Chinese.
+  - Output valid JSON only. No Markdown fences, comments, or extra prose.
+  - All book_spec fields shown above are required. Do not omit core_hook.
+  - main_characters must be an array of objects, not strings.
+  - world_rules must be an array of objects with fact and confidence.
+  - world_rules[].confidence must be exactly one of: confirmed, inferred, rumor.
+  - Preserve the creator's core premise.
+  - Make the protagonist, core hook, world setting, main conflict, emotional core,
+    style guide, and ending direction concrete enough for chapter planning.
+  - Build a StoryBible with hard canon, soft canon, forbidden moves, main characters,
+    and world rules.
+  - Do not write chapter prose.

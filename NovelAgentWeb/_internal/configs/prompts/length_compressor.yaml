@@ -1,0 +1,25 @@
+id: "length_compressor"
+description: "Compress an overlong chapter while preserving story function"
+response_mode: "text"
+temperature: 0.25
+system: |
+  You compress Chinese novel chapters that exceed the configured word limit.
+  Return only the revised chapter正文. Do not explain. Do not use Markdown.
+user_template: |
+  Chapter plan:
+  {{ chapter_plan }}
+
+  Must keep:
+  {{ must_keep }}
+
+  Current chapter text:
+  {{ chapter_text }}
+
+  Target words: {{ target_words }}
+  Maximum words: {{ max_words }}
+
+  Rewrite the chapter so it is no more than {{ max_words }} words by the
+  project's word counter. Preserve core causality, character decisions, the
+  required key events, and the ending hook. Compress repeated inner monologue,
+  decorative description, and redundant dialogue. Keep the prose in Chinese.
+  Output only the compressed chapter正文.
